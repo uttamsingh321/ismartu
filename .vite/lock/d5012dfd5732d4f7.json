@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "C:/Users/uttam.singh1/Desktop/ismartu",
+  "configFile": null,
+  "mode": "development",
+  "pid": 26128,
+  "startTime": "win32:639322266425635812",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}
