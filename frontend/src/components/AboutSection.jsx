@@ -70,6 +70,14 @@ export default function AboutSection() {
                 <span className="text-[#E30613]">Win-win.</span>
               </h2>
 
+              <div className="mt-5 overflow-hidden rounded-2xl border border-neutral-200/80 shadow-xs">
+                <img
+                  src="/ismartu-images/image1.png"
+                  alt="ISMARTU Noida Campus"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              </div>
+
               <p className="mt-6 text-base leading-relaxed text-neutral-600">
                 ISMARTU INDIA Pvt. Ltd., a key player in India&apos;s
                 manufacturing sector, leverages eight years of expertise and a
@@ -113,8 +121,20 @@ export default function AboutSection() {
             </Reveal>
           </div>
 
-          {/* Right-Hand Asymmetric Bento Grid */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-7">
+          {/* Right-Hand Half-Page Illuminated Campus Background + Bento Grid */}
+          <div
+            className="relative overflow-hidden rounded-3xl border border-neutral-200/80 bg-[#0A0A0B] p-5 pt-48 shadow-xl sm:p-7 sm:pt-56 lg:col-span-7"
+            style={{
+              backgroundImage: "url('/ismartu-images/image4.png')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center top',
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0B]/10 via-[#0A0A0B]/30 to-[#0A0A0B]/75"
+            />
+            <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {bentoCards.map((card, idx) => {
               const Icon = card.icon;
               return (
@@ -124,10 +144,10 @@ export default function AboutSection() {
                   className={card.span}
                 >
                   <div
-                    className={`card-lift group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 ${
+                    className={`card-lift group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-5 backdrop-blur-md sm:p-6 ${
                       card.featured
-                        ? 'border-[#0A0A0B] bg-[#0A0A0B] text-white shadow-sm hover:border-neutral-700'
-                        : 'border-neutral-200/90 bg-white text-[#0A0A0B] shadow-xs hover:border-neutral-300 hover:shadow-md'
+                        ? 'border-white/20 bg-[#0A0A0B]/75 text-white shadow-sm hover:border-[#F5C451]/60'
+                        : 'border-white/60 bg-white/85 text-[#0A0A0B] shadow-xs hover:border-white hover:bg-white/92 hover:shadow-md'
                     }`}
                   >
                     <div>
@@ -193,6 +213,7 @@ export default function AboutSection() {
                 </Reveal>
               );
             })}
+            </div>
           </div>
         </div>
       </div>

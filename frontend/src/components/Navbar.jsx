@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Search, X, ChevronDown } from 'lucide-react';
 
 const MEGA_MENUS = [
@@ -49,24 +49,28 @@ const MEGA_MENUS = [
         action: 'section',
         target: '#products',
         image: '/ismartu-images/image54.png',
+        contain: true,
       },
       {
-        title: 'TWS EARBUDS',
+        title: 'WEARABLES & WATCHES',
         action: 'section',
         target: '#products',
         image: '/ismartu-images/image64.png',
+        contain: true,
       },
       {
-        title: 'SMART SPEAKERS',
+        title: 'POS & SOUNDBOX',
         action: 'section',
         target: '#products',
         image: '/ismartu-images/image63.png',
+        contain: true,
       },
       {
-        title: 'SMART TVS',
+        title: 'SET-TOP BOX & TV',
         action: 'section',
         target: '#products',
         image: '/ismartu-images/image66.png',
+        contain: true,
       },
       {
         title: 'SMT & ASSEMBLY',
@@ -92,12 +96,14 @@ const MEGA_MENUS = [
         action: 'innovation',
         target: 'research-and-development',
         image: '/ismartu-images/image59.png',
+        contain: true,
       },
       {
         title: 'DESIGN & PROTOTYPING',
         action: 'innovation',
         target: 'design-and-prototyping',
         image: '/ismartu-images/image65.png',
+        contain: true,
       },
       {
         title: 'MANUFACTURING & ASSEMBLY',
@@ -156,19 +162,31 @@ export default function Navbar({
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef(null);
 
   const isSubPage = Boolean(isCareers || isHrPortal || isPrivacyPolicy || isInnovation);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      if (!progressBarRef.current) return;
       const doc = document.documentElement;
       const maxScroll = doc.scrollHeight - doc.clientHeight;
-      setScrollProgress(maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0);
+      const pct = maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0;
+      progressBarRef.current.style.width = `${pct}%`;
+    };
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    updateProgress();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [isSubPage]);
 
   useEffect(() => {
@@ -266,9 +284,10 @@ export default function Navbar({
       onMouseLeave={() => setActiveMenuId(null)}
     >
       <div
+        ref={progressBarRef}
         aria-hidden="true"
-        className="h-0.5 bg-[#E30613] transition-[width] duration-150 ease-out"
-        style={{ width: `${scrollProgress}%` }}
+        className="h-0.5 bg-[#E30613]"
+        style={{ width: '0%' }}
       />
 
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -347,25 +366,31 @@ export default function Navbar({
 
       {/* Full-Width Image Mega-Menu (Desktop) */}
       {activeMegaMenu && (
-        <div className="hidden border-t border-neutral-200 bg-[#F3F4F6] shadow-lg lg:block">
-          <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+        <div className="hidden border-t border-neutral-200 bg-[#F3F4F6] shadow-xl lg:block">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="grid grid-cols-5 gap-6">
               {activeMegaMenu.items.map((item) => (
                 <button
                   key={`${activeMegaMenu.id}-${item.title}`}
                   type="button"
                   onClick={() => executeItemAction(item)}
-                  className="group text-left focus:outline-none"
+                  className="group flex flex-col text-left focus:outline-none"
                 >
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-neutral-200">
+                  <div
+                    className={`aspect-[16/10] w-full overflow-hidden rounded-xl border border-neutral-200/80 shadow-xs transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-[#E30613]/50 group-hover:shadow-md ${
+                      item.contain ? 'bg-white p-3' : 'bg-neutral-200'
+                    }`}
+                  >
                     <img
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+                        item.contain ? 'object-contain' : 'object-cover'
+                      }`}
                     />
                   </div>
-                  <div className="mt-2.5 text-xs font-medium tracking-wider text-neutral-700 uppercase transition-colors group-hover:text-[#E30613]">
+                  <div className="mt-3 text-[11px] font-semibold tracking-wider text-neutral-700 uppercase transition-colors group-hover:text-[#E30613]">
                     {item.title}
                   </div>
                 </button>

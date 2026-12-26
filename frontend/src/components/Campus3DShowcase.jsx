@@ -93,7 +93,7 @@ export default function Campus3DShowcase({ onNavigatePage }) {
     const width = container.clientWidth || 720;
     const height = container.clientHeight || 460;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -117,7 +117,8 @@ export default function Campus3DShowcase({ onNavigatePage }) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.enablePan = true;
+    controls.enableZoom = false;
+    controls.enablePan = false;
     controls.minDistance = 8;
     controls.maxDistance = 34;
     controls.maxPolarAngle = Math.PI / 2 - 0.06;
@@ -132,8 +133,8 @@ export default function Campus3DShowcase({ onNavigatePage }) {
     const sunLight = new THREE.DirectionalLight('#fff2d6', 2.4);
     sunLight.position.set(16, 24, 15);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 4;
     sunLight.shadow.camera.far = 65;
     sunLight.shadow.camera.left = -18;
@@ -212,14 +213,32 @@ export default function Campus3DShowcase({ onNavigatePage }) {
     window.addEventListener('resize', onResize);
 
     let rafId = 0;
+    let isVisible = true;
     const renderLoop = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       controls.update();
       renderer.render(scene, camera);
       rafId = window.requestAnimationFrame(renderLoop);
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId) {
+          rafId = window.requestAnimationFrame(renderLoop);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
+
     renderLoop();
 
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(rafId);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
@@ -336,7 +355,7 @@ export default function Campus3DShowcase({ onNavigatePage }) {
             <div ref={canvasWrapRef} className="h-full w-full" />
             <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-white/10 bg-black/75 px-3 py-1.5 font-mono text-[11px] text-neutral-300 backdrop-blur-xs">
               ACTIVE: <span className="font-bold text-[#F5C451]">{selected.code}</span> ·{' '}
-              {selected.name} · <span className="text-neutral-400">Drag Orbit · Scroll Zoom</span>
+              {selected.name} · <span className="text-neutral-400">Drag to Orbit</span>
             </div>
           </div>
 

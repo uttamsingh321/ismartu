@@ -86,7 +86,7 @@ export default function ParticleGlobeCanvas() {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 680;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
@@ -108,7 +108,7 @@ export default function ParticleGlobeCanvas() {
     const crimsonAccent = new THREE.Color('#E30613');
 
     // 1. 3D Particle Globe (Fibonacci sphere + continental density modulation)
-    const globeCount = 4600;
+    const globeCount = 2800;
     const globePositions = new Float32Array(globeCount * 3);
     const globeScales = new Float32Array(globeCount);
     const globePhases = new Float32Array(globeCount);
@@ -209,7 +209,7 @@ export default function ParticleGlobeCanvas() {
     rootGroup.add(ring2.pts);
 
     // 3. Volumetric Particle Waves beneath the globe
-    const waveCount = 3200;
+    const waveCount = 1800;
     const wavePos = new Float32Array(waveCount * 3);
     const waveScales = new Float32Array(waveCount);
     const wavePhases = new Float32Array(waveCount);
@@ -273,9 +273,14 @@ export default function ParticleGlobeCanvas() {
     window.addEventListener('resize', handleResize);
 
     let rafId = 0;
+    let isVisible = true;
     const clock = new THREE.Clock();
 
     const animate = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       const elapsed = clock.getElapsedTime();
       currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
       currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
@@ -296,14 +301,26 @@ export default function ParticleGlobeCanvas() {
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && isVisible) {
         rafId = window.requestAnimationFrame(animate);
       }
     };
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId && !prefersReducedMotion) {
+          rafId = window.requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(container);
+
     animate();
 
     return () => {
+      observer.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('resize', handleResize);

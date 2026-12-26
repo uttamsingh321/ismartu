@@ -16,6 +16,14 @@ const PILLAR_ICONS = {
   'quality-and-performance': ShieldCheck,
 };
 
+const PILLAR_IMAGES = {
+  'digital-transformation': { src: '/ismartu-images/image31.png', contain: false },
+  'research-and-development': { src: '/ismartu-images/image59.png', contain: true },
+  'design-and-prototyping': { src: '/ismartu-images/image65.png', contain: true },
+  'manufacturing-and-assembly': { src: '/ismartu-images/image15.jpeg', contain: false },
+  'quality-and-performance': { src: '/ismartu-images/image16.jpeg', contain: false },
+};
+
 export default function InnovationHubSection({ onNavigateInnovation }) {
   return (
     <section id="innovation-hub" className="bg-[#F7F8FA] py-20 sm:py-24">
@@ -41,6 +49,7 @@ export default function InnovationHubSection({ onNavigateInnovation }) {
         <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {INNOVATION_HUB_PILLARS.map((pillar, index) => {
             const Icon = PILLAR_ICONS[pillar.slug] || Cpu;
+            const media = PILLAR_IMAGES[pillar.slug];
             const indexLabel = String(index + 1).padStart(2, '0');
 
             return (
@@ -53,6 +62,22 @@ export default function InnovationHubSection({ onNavigateInnovation }) {
                   className="absolute top-0 right-0 h-8 w-8 bg-[#E30613] transition-transform duration-200 group-hover:scale-110"
                   style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%)' }}
                 />
+
+                {media && (
+                  <div
+                    className={`mb-4 aspect-[16/9] w-full overflow-hidden rounded-xl border border-neutral-200/80 ${
+                      media.contain ? 'bg-white p-3' : 'bg-neutral-100'
+                    }`}
+                  >
+                    <img
+                      src={media.src}
+                      alt={pillar.title}
+                      className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
+                        media.contain ? 'object-contain' : 'object-cover'
+                      }`}
+                    />
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between gap-3">
                   <div className="rounded-xl bg-[#0A0A0B] p-3 text-white transition-colors group-hover:bg-[#E30613]">

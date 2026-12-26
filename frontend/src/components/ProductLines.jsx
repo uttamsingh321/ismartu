@@ -239,11 +239,11 @@ export default function ProductLines() {
                   </div>
 
                   {/* Real Product Visual */}
-                  <div className="mt-5 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-neutral-900">
+                  <div className="mt-5 flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-4">
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
 
