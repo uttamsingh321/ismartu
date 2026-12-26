@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg3" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#050708"/>
+    </radialGradient>
+    <linearGradient id="gold3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE599"/>
+      <stop offset="100%" stop-color="#F5C451"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg3)"/>
+  <!-- Sustainable Glass Globe -->
+  <circle cx="400" cy="285" r="145" fill="#10b981" fill-opacity="0.12" stroke="url(#gold3)" stroke-width="3"/>
+  <ellipse cx="400" cy="285" rx="145" ry="52" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
+  <ellipse cx="400" cy="285" rx="68" ry="145" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M255 285 H545" stroke="url(#gold3)" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- Solar / Energy Wave Base -->
+  <path d="M80 470 Q240 420 400 465 T720 450" stroke="url(#gold3)" stroke-width="3" fill="none"/>
+  <circle cx="330" cy="240" r="7" fill="#FFE599"/>
+  <circle cx="470" cy="315" r="7" fill="#34d399"/>
+  <circle cx="400" cy="195" r="6" fill="#FFE599"/>
+</svg>

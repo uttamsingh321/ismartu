@@ -1,18 +1,36 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import StatsBand from './components/StatsBand';
+import ManufacturingExcellenceBand from './components/ManufacturingExcellenceBand';
+import Campus3DShowcase from './components/Campus3DShowcase';
+import QuickJumpDirectory from './components/QuickJumpDirectory';
 import AboutSection from './components/AboutSection';
 import JourneyAndCertifications from './components/JourneyAndCertifications';
 import ProductLines from './components/ProductLines';
 import ManufacturingProcess from './components/ManufacturingProcess';
+import InnovationHubSection from './components/InnovationHubSection';
+import DigitalTransformationPage from './components/DigitalTransformationPage';
+import InnovationPillarPage from './components/InnovationPillarPage';
 import PoliciesAndCulture from './components/PoliciesAndCulture';
 import ContactSection from './components/ContactSection';
 import CareerPage from './components/CareerPage';
+import HrPortalPage from './components/HrPortalPage';
+import PrivacyPolicyPage from './components/PrivacyPolicyPage';
 import Footer from './components/Footer';
 import { DEFAULT_ISMARTU_DATA } from './data/ismartuData';
 
-function parseCareerRoute() {
+const SECTION_TO_PAGE = {
+  '#about': 'about',
+  '#journey': 'about',
+  '#products': 'products',
+  '#process': 'process',
+  '#policies': 'policies',
+  '#contact': 'contact',
+};
+
+function parseRoute() {
   const pathname = window.location.pathname.toLowerCase();
   const hash = window.location.hash || '';
   const searchParams = new URLSearchParams(window.location.search);
@@ -26,21 +44,84 @@ function parseCareerRoute() {
   const jobId = searchParams.get('job') || hashParams.get('job') || '';
   const source = searchParams.get('source') || hashParams.get('source') || '';
 
-  const isCareers =
-    pathname.startsWith('/careers') ||
-    hash.toLowerCase().startsWith('#careers') ||
-    Boolean(jobId);
+  const hashPath = (
+    hash.includes('?') ? hash.slice(0, hash.indexOf('?')) : hash
+  ).toLowerCase();
 
-  return { isCareers, jobId, source };
+  const isPrivacyPolicy =
+    pathname.startsWith('/privacy-policy') ||
+    hashPath.startsWith('#privacy-policy');
+
+  const isHrPortal =
+    !isPrivacyPolicy &&
+    (pathname.startsWith('/hr-portal') ||
+      hashPath.startsWith('#hr-portal'));
+
+  const isInnovationHub =
+    !isPrivacyPolicy &&
+    !isHrPortal &&
+    (pathname.startsWith('/innovation-hub') ||
+      hashPath.startsWith('#innovation-hub'));
+
+  let innovationSlug = '';
+  if (isInnovationHub) {
+    const rawRest = pathname.startsWith('/innovation-hub')
+      ? pathname.slice('/innovation-hub'.length)
+      : hashPath.slice('#innovation-hub'.length);
+    innovationSlug = rawRest.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+  }
+
+  const isCareers =
+    !isPrivacyPolicy &&
+    !isHrPortal &&
+    !isInnovationHub &&
+    (pathname.startsWith('/careers') ||
+      hashPath.startsWith('#careers') ||
+      Boolean(jobId));
+
+  let page = 'home';
+  if (!isPrivacyPolicy && !isHrPortal && !isInnovationHub && !isCareers) {
+    if (pathname.startsWith('/about') || hashPath === '#about' || hashPath === '#journey') {
+      page = 'about';
+    } else if (pathname.startsWith('/products') || hashPath === '#products') {
+      page = 'products';
+    } else if (pathname.startsWith('/process') || hashPath === '#process') {
+      page = 'process';
+    } else if (pathname.startsWith('/policies') || hashPath === '#policies') {
+      page = 'policies';
+    } else if (pathname.startsWith('/contact') || hashPath === '#contact') {
+      page = 'contact';
+    }
+  }
+
+  return {
+    page,
+    isCareers,
+    isHrPortal,
+    isPrivacyPolicy,
+    isInnovationHub,
+    innovationSlug,
+    jobId,
+    source,
+  };
 }
+
+const SUBPAGE_PILLS = [
+  { id: 'about', label: 'About & Campuses' },
+  { id: 'products', label: 'Products' },
+  { id: 'process', label: 'Manufacturing' },
+  { id: 'policies', label: 'Policies & Culture' },
+  { id: 'contact', label: 'Contact' },
+];
 
 export default function App() {
   const [companyData, setCompanyData] = useState(DEFAULT_ISMARTU_DATA);
-  const [route, setRoute] = useState(parseCareerRoute);
+  const [route, setRoute] = useState(parseRoute);
 
   useEffect(() => {
     const handleRouteChange = () => {
-      setRoute(parseCareerRoute());
+      setRoute(parseRoute());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('popstate', handleRouteChange);
     window.addEventListener('hashchange', handleRouteChange);
@@ -64,57 +145,231 @@ export default function App() {
       });
   }, []);
 
+  const navigateToPage = (pageId) => {
+    const clean = (pageId || 'home').replace(/^\/+/, '').toLowerCase();
+    const targetUrl = clean === 'home' ? '/' : `/${clean}`;
+    window.history.pushState({}, '', targetUrl);
+    setRoute({
+      page: clean,
+      isCareers: false,
+      isHrPortal: false,
+      isPrivacyPolicy: false,
+      isInnovationHub: false,
+      innovationSlug: '',
+      jobId: '',
+      source: '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateToCareers = () => {
     window.history.pushState({}, '', '/careers');
-    setRoute({ isCareers: true, jobId: '', source: '' });
+    setRoute({
+      page: 'careers',
+      isCareers: true,
+      isHrPortal: false,
+      isPrivacyPolicy: false,
+      isInnovationHub: false,
+      innovationSlug: '',
+      jobId: '',
+      source: '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToHrPortal = () => {
+    window.history.pushState({}, '', '/hr-portal');
+    setRoute({
+      page: 'hr-portal',
+      isCareers: false,
+      isHrPortal: true,
+      isPrivacyPolicy: false,
+      isInnovationHub: false,
+      innovationSlug: '',
+      jobId: '',
+      source: '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToPrivacyPolicy = () => {
+    window.history.pushState({}, '', '/privacy-policy');
+    setRoute({
+      page: 'privacy-policy',
+      isCareers: false,
+      isHrPortal: false,
+      isPrivacyPolicy: true,
+      isInnovationHub: false,
+      innovationSlug: '',
+      jobId: '',
+      source: '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateToInnovation = (slug = '') => {
+    const rawSlug = (slug || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+    const cleanSlug = rawSlug === 'hub' ? '' : rawSlug;
+    const targetPath = cleanSlug ? `/innovation-hub/${cleanSlug}` : '/innovation-hub';
+    window.history.pushState({}, '', targetPath);
+    setRoute({
+      page: 'innovation-hub',
+      isCareers: false,
+      isHrPortal: false,
+      isPrivacyPolicy: false,
+      isInnovationHub: true,
+      innovationSlug: cleanSlug,
+      jobId: '',
+      source: '',
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const navigateToHome = (sectionHash = '') => {
-    window.history.pushState({}, '', sectionHash ? `/${sectionHash}` : '/');
-    setRoute({ isCareers: false, jobId: '', source: '' });
-    if (sectionHash) {
-      setTimeout(() => {
-        const el = document.querySelector(sectionHash);
-        el?.scrollIntoView({ behavior: 'smooth' });
-      }, 50);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (sectionHash === '#innovation-hub') {
+      navigateToInnovation('');
+      return;
     }
+    const mappedPage = SECTION_TO_PAGE[sectionHash?.toLowerCase()];
+    if (mappedPage) {
+      navigateToPage(mappedPage);
+      return;
+    }
+    navigateToPage('home');
   };
 
+  const renderPageSwitcherBar = () => (
+    <div className="border-b border-neutral-200 bg-neutral-50">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={() => navigateToPage('home')}
+          className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-700 transition-colors hover:text-[#E30613]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Home
+        </button>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {SUBPAGE_PILLS.map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => navigateToPage(pill.id)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                route.page === pill.id
+                  ? 'bg-[#0A0A0B] text-white'
+                  : 'bg-white text-neutral-600 ring-1 ring-neutral-200 hover:text-[#E30613]'
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-white text-neutral-950">
+    <div className="min-h-screen overflow-x-clip bg-white text-neutral-950">
       <Navbar
         isCareers={route.isCareers}
+        isHrPortal={route.isHrPortal}
+        isPrivacyPolicy={route.isPrivacyPolicy}
+        isInnovation={route.isInnovationHub}
+        activePage={route.page}
         onNavigateCareers={navigateToCareers}
+        onNavigateHrPortal={navigateToHrPortal}
+        onNavigateInnovation={navigateToInnovation}
         onNavigateHome={navigateToHome}
       />
       <main>
-        {route.isCareers ? (
+        {route.isPrivacyPolicy ? (
+          <PrivacyPolicyPage onBackHome={() => navigateToPage('home')} />
+        ) : route.isHrPortal ? (
+          <HrPortalPage
+            onBackHome={() => navigateToPage('home')}
+            onOpenPublicCareers={navigateToCareers}
+          />
+        ) : route.isInnovationHub ? (
+          route.innovationSlug === 'digital-transformation' ? (
+            <DigitalTransformationPage
+              onBackHome={() => navigateToPage('home')}
+              onNavigateInnovation={navigateToInnovation}
+              onNavigateContact={() => navigateToPage('contact')}
+            />
+          ) : (
+            <InnovationPillarPage
+              slug={route.innovationSlug}
+              onBackHome={() => navigateToPage('home')}
+              onNavigateInnovation={navigateToInnovation}
+              onNavigateContact={() => navigateToPage('contact')}
+            />
+          )
+        ) : route.isCareers ? (
           <CareerPage
             initialJobId={route.jobId}
             initialSource={route.source}
-            onBackHome={() => navigateToHome('')}
+            onBackHome={() => navigateToPage('home')}
           />
-        ) : (
+        ) : route.page === 'about' ? (
           <>
-            <Hero />
-            <StatsBand />
+            {renderPageSwitcherBar()}
             <AboutSection />
+            <Campus3DShowcase onNavigatePage={navigateToPage} />
             <JourneyAndCertifications
               journey={companyData.journey}
               certifications={companyData.certifications}
             />
+          </>
+        ) : route.page === 'products' ? (
+          <>
+            {renderPageSwitcherBar()}
             <ProductLines />
+          </>
+        ) : route.page === 'process' ? (
+          <>
+            {renderPageSwitcherBar()}
             <ManufacturingProcess />
+            <Campus3DShowcase onNavigatePage={navigateToPage} />
+          </>
+        ) : route.page === 'policies' ? (
+          <>
+            {renderPageSwitcherBar()}
             <PoliciesAndCulture policies={companyData.policies} />
+          </>
+        ) : route.page === 'contact' ? (
+          <>
+            {renderPageSwitcherBar()}
             <ContactSection />
+          </>
+        ) : (
+          <>
+            <Hero
+              onNavigatePage={navigateToPage}
+              onNavigateInnovation={navigateToInnovation}
+              onNavigateCareers={navigateToCareers}
+            />
+            <StatsBand />
+            <ManufacturingExcellenceBand
+              onNavigatePage={navigateToPage}
+              onNavigateInnovation={navigateToInnovation}
+            />
+            <Campus3DShowcase onNavigatePage={navigateToPage} />
+            <QuickJumpDirectory
+              onNavigatePage={navigateToPage}
+              onNavigateInnovation={navigateToInnovation}
+              onNavigateCareers={navigateToCareers}
+            />
+            <InnovationHubSection onNavigateInnovation={navigateToInnovation} />
           </>
         )}
       </main>
       <Footer
         onNavigateCareers={navigateToCareers}
+        onNavigateHrPortal={navigateToHrPortal}
+        onNavigatePrivacyPolicy={navigateToPrivacyPolicy}
+        onNavigateInnovation={navigateToInnovation}
         onNavigateHome={navigateToHome}
       />
     </div>

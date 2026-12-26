@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </radialGradient>
+    <linearGradient id="gold4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE599"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg4)"/>
+  <!-- Optical AOI / Quality Shield -->
+  <circle cx="400" cy="290" r="155" stroke="url(#gold4)" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 8"/>
+  <circle cx="400" cy="290" r="110" fill="#111218" stroke="url(#gold4)" stroke-width="4"/>
+  <!-- Precision Crosshair & Checkmark -->
+  <path d="M400 150 V200 M400 380 V430 M260 290 H310 M490 290 H540" stroke="#E30613" stroke-width="3" stroke-linecap="round"/>
+  <path d="M352 292 L386 326 L452 256" stroke="#F5C451" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Corner Telemetry -->
+  <rect x="90" y="90" width="120" height="8" rx="4" fill="#F5C451" fill-opacity="0.5"/>
+  <rect x="590" y="500" width="120" height="8" rx="4" fill="#E30613" fill-opacity="0.7"/>
+</svg>

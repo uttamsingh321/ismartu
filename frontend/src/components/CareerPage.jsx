@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Briefcase,
@@ -124,6 +125,20 @@ export default function CareerPage({ initialJobId = '', initialSource = '', onBa
   });
 
   const apiBase = import.meta.env.VITE_API_URL || '';
+
+  useEffect(() => {
+    if (!showPostModal) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowPostModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showPostModal]);
 
   useEffect(() => {
     fetch(`${apiBase}/api/jobs`)
@@ -720,23 +735,30 @@ export default function CareerPage({ initialJobId = '', initialSource = '', onBa
       </div>
 
       {/* HR: Post New Job Modal */}
-      {showPostModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
-              <h3 className="text-base font-bold text-[#0A0A0B]">
-                HR: Post a New Job Opening
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowPostModal(false)}
-                className="rounded-lg p-1 text-neutral-500 hover:bg-neutral-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+      {showPostModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowPostModal(false);
+            }}
+          >
+            <div className="animate-modal-in flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+              <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-6 py-4">
+                <h3 className="text-base font-bold text-[#0A0A0B]">
+                  HR: Post a New Job Opening
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowPostModal(false)}
+                  aria-label="Close modal"
+                  className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
 
-            <form onSubmit={handleCreateJob} className="mt-4 space-y-4">
+              <form onSubmit={handleCreateJob} className="flex flex-1 flex-col space-y-4 overflow-y-auto overscroll-contain px-6 py-4">
               <div>
                 <label className="block text-xs font-semibold text-neutral-700 uppercase">
                   Job Title *
@@ -841,11 +863,11 @@ export default function CareerPage({ initialJobId = '', initialSource = '', onBa
                 </p>
               )}
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 border-t border-neutral-200 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowPostModal(false)}
-                  className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700"
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
                 >
                   Cancel
                 </button>
@@ -859,8 +881,9 @@ export default function CareerPage({ initialJobId = '', initialSource = '', onBa
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -1,29 +1,176 @@
-import { useEffect, useState } from 'react';
-import {
-  Menu,
-  X,
-  ArrowUpRight,
-  Briefcase,
-  Info,
-  History,
-  Package,
-  Workflow,
-  ShieldCheck,
-  Mail,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Menu, Search, X, ChevronDown } from 'lucide-react';
 
-const navLinks = [
-  { label: 'About', href: '#about', icon: Info },
-  { label: 'Journey', href: '#journey', icon: History },
-  { label: 'Products', href: '#products', icon: Package },
-  { label: 'Process', href: '#process', icon: Workflow },
-  { label: 'Policies', href: '#policies', icon: ShieldCheck },
-  { label: 'Contact', href: '#contact', icon: Mail },
+const MEGA_MENUS = [
+  {
+    id: 'about',
+    label: 'ABOUT US',
+    href: '#about',
+    items: [
+      {
+        title: 'OUR STORY',
+        action: 'section',
+        target: '#about',
+        image:
+          'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'OUR LEGACY',
+        action: 'section',
+        target: '#journey',
+        image:
+          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'NOIDA CAMPUSES',
+        action: 'section',
+        target: '#journey',
+        image:
+          'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'POLICIES & CULTURE',
+        action: 'section',
+        target: '#policies',
+        image:
+          'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'CERTIFICATIONS',
+        action: 'section',
+        target: '#journey',
+        image:
+          'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+      },
+    ],
+  },
+  {
+    id: 'business',
+    label: 'BUSINESS',
+    href: '#products',
+    items: [
+      {
+        title: 'SMARTPHONES',
+        action: 'section',
+        target: '#products',
+        image: '/images/product-smartphone.jpg',
+      },
+      {
+        title: 'TWS EARBUDS',
+        action: 'section',
+        target: '#products',
+        image: '/images/product-earbuds.jpg',
+      },
+      {
+        title: 'SMART SPEAKERS',
+        action: 'section',
+        target: '#products',
+        image: '/images/product-speaker.jpg',
+      },
+      {
+        title: 'SMART TVS',
+        action: 'section',
+        target: '#products',
+        image: '/images/product-smarttv.jpg',
+      },
+      {
+        title: 'SMT & ASSEMBLY',
+        action: 'section',
+        target: '#process',
+        image: '/images/factory-smt.jpg',
+      },
+    ],
+  },
+  {
+    id: 'innovation',
+    label: 'INNOVATION HUB',
+    href: '/innovation-hub',
+    items: [
+      {
+        title: 'DIGITAL TRANSFORMATION',
+        action: 'innovation',
+        target: 'digital-transformation',
+        image:
+          'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'RESEARCH & DEVELOPMENT',
+        action: 'innovation',
+        target: 'research-and-development',
+        image:
+          'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'DESIGN & PROTOTYPING',
+        action: 'innovation',
+        target: 'design-and-prototyping',
+        image:
+          'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'MANUFACTURING & ASSEMBLY',
+        action: 'innovation',
+        target: 'manufacturing-and-assembly',
+        image:
+          'https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'QUALITY & PERFORMANCE',
+        action: 'innovation',
+        target: 'quality-and-performance',
+        image:
+          'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80',
+      },
+    ],
+  },
+  {
+    id: 'careers',
+    label: 'CAREERS',
+    href: '/careers',
+    items: [
+      {
+        title: 'LIFE AT ISMARTU',
+        action: 'section',
+        target: '#policies',
+        image:
+          'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
+      },
+      {
+        title: 'JOB OPENINGS',
+        action: 'careers',
+        target: '/careers',
+        image:
+          'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=80',
+      },
+    ],
+  },
+  {
+    id: 'contact',
+    label: 'CONTACT US',
+    href: '#contact',
+    items: [],
+  },
 ];
 
-export default function Navbar({ isCareers, onNavigateCareers, onNavigateHome }) {
-  const [open, setOpen] = useState(false);
+export default function Navbar({
+  isCareers,
+  isHrPortal,
+  isPrivacyPolicy,
+  isInnovation,
+  activePage,
+  onNavigateCareers,
+  onNavigateHrPortal,
+  onNavigateInnovation,
+  onNavigateHome,
+}) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [activeMenuId, setActiveMenuId] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  const isSubPage = Boolean(isCareers || isHrPortal || isPrivacyPolicy || isInnovation);
 
   useEffect(() => {
     const onScroll = () => {
@@ -34,39 +181,119 @@ export default function Navbar({ isCareers, onNavigateCareers, onNavigateHome })
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
-  }, [isCareers]);
+  }, [isSubPage]);
 
-  const handleSectionClick = (e, href) => {
-    if (isCareers && onNavigateHome) {
-      e.preventDefault();
-            onNavigateHome(href);
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setActiveMenuId(null);
+        setSearchOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const executeItemAction = (item) => {
+    setActiveMenuId(null);
+    setMobileOpen(false);
+    setSearchOpen(false);
+
+    if (item.action === 'careers') {
+      onNavigateCareers?.();
+    } else if (item.action === 'hr-portal') {
+      onNavigateHrPortal?.();
+    } else if (item.action === 'innovation') {
+      onNavigateInnovation?.(item.target);
+    } else {
+      onNavigateHome?.(item.target);
     }
-    setOpen(false);
   };
 
-  const handleCareersClick = (e) => {
-    e.preventDefault();
-    onNavigateCareers?.();
-    setOpen(false);
+  const handleTopClick = (e, menu) => {
+    if (menu.id === 'contact') {
+      e.preventDefault();
+      onNavigateHome?.('#contact');
+      setActiveMenuId(null);
+      return;
+    }
+    if (menu.id === 'careers') {
+      e.preventDefault();
+      onNavigateCareers?.();
+      setActiveMenuId(null);
+      return;
+    }
+    if (menu.id === 'innovation') {
+      e.preventDefault();
+      onNavigateInnovation?.('');
+      setActiveMenuId(null);
+      return;
+    }
+    if (onNavigateHome) {
+      e.preventDefault();
+      onNavigateHome(menu.href);
+      setActiveMenuId(null);
+    }
+  };
+
+  const activeMegaMenu = useMemo(
+    () => MEGA_MENUS.find((m) => m.id === activeMenuId && m.items.length > 0) || null,
+    [activeMenuId],
+  );
+
+  const searchableItems = useMemo(
+    () =>
+      MEGA_MENUS.flatMap((group) =>
+        group.items.map((item) => ({
+          ...item,
+          category: group.label,
+        })),
+      ),
+    [],
+  );
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return searchableItems.slice(0, 6);
+    return searchableItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q),
+    );
+  }, [searchQuery, searchableItems]);
+
+  const isTopItemActive = (id) => {
+    if (activeMenuId === id) return true;
+    if (id === 'about' && (activePage === 'about' || activePage === 'policies')) return true;
+    if (id === 'business' && (activePage === 'products' || activePage === 'process')) return true;
+    if (id === 'contact' && activePage === 'contact') return true;
+    if (id === 'innovation' && isInnovation) return true;
+    if (id === 'careers' && (isCareers || isHrPortal)) return true;
+    return false;
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
+    <header
+      className="sticky top-0 z-50 border-b border-neutral-200 bg-white"
+      onMouseLeave={() => setActiveMenuId(null)}
+    >
       <div
         aria-hidden="true"
         className="h-0.5 bg-[#E30613] transition-[width] duration-150 ease-out"
         style={{ width: `${scrollProgress}%` }}
       />
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a
           href="/"
           onClick={(e) => {
-            if (isCareers && onNavigateHome) {
+            if (onNavigateHome) {
               e.preventDefault();
               onNavigateHome('');
             }
+            setActiveMenuId(null);
           }}
-          className="flex items-center gap-3 focus:outline-none"
+          className="flex items-center py-3 focus:outline-none"
         >
           <img
             src="/ismartu-logo.png"
@@ -75,81 +302,192 @@ export default function Navbar({ isCareers, onNavigateCareers, onNavigateHome })
           />
         </a>
 
-        <nav className="hidden items-center gap-7 md:flex">
-          {navLinks.map(({ label, href, icon: Icon }) => (
-            <a
-              key={href}
-              href={href}
-              onClick={(e) => handleSectionClick(e, href)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 transition-colors hover:text-[#0A0A0B]"
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </a>
-          ))}
-          <a
-            href="/careers"
-            onClick={handleCareersClick}
-            className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${
-              isCareers ? 'text-[#E30613]' : 'text-[#0A0A0B] hover:text-[#E30613]'
-            }`}
-          >
-            <Briefcase className="h-3.5 w-3.5" />
-            Careers
-          </a>
+        {/* Desktop Dixon-style uppercase navigation */}
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+          {MEGA_MENUS.map((menu) => {
+            const active = isTopItemActive(menu.id);
+            return (
+              <a
+                key={menu.id}
+                href={menu.href}
+                onMouseEnter={() => {
+                  setActiveMenuId(menu.items.length > 0 ? menu.id : null);
+                  setSearchOpen(false);
+                }}
+                onFocus={() => setActiveMenuId(menu.items.length > 0 ? menu.id : null)}
+                onClick={(e) => handleTopClick(e, menu)}
+                aria-expanded={menu.items.length > 0 ? activeMenuId === menu.id : undefined}
+                className={`relative py-4 text-[13px] font-medium tracking-wider uppercase transition-colors ${
+                  active ? 'text-[#0A0A0B]' : 'text-neutral-700 hover:text-[#0A0A0B]'
+                }`}
+              >
+                {menu.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#E30613] transition-transform duration-200 ${
+                    active ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </a>
+            );
+          })}
         </nav>
 
-        <div className="hidden md:flex">
-          <a
-            href="#contact"
-            onClick={(e) => handleSectionClick(e, '#contact')}
-            className="group inline-flex items-center gap-2 rounded-lg bg-[#0A0A0B] px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#E30613]"
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen((prev) => !prev);
+              setActiveMenuId(null);
+            }}
+            aria-label="Search site"
+            className="inline-flex items-center justify-center rounded-lg p-2 text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0B]"
           >
-            Partner With Us
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
+            {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle navigation"
-          className="inline-flex items-center justify-center rounded-lg p-2 text-neutral-700 hover:bg-neutral-100 md:hidden"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle navigation"
+            className="inline-flex items-center justify-center rounded-lg p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
-      {open && (
-        <div className="border-t border-neutral-200 bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-3">
-            {navLinks.map(({ label, href, icon: Icon }) => (
-              <a
-                key={href}
-                href={href}
-                onClick={(e) => handleSectionClick(e, href)}
-                className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </a>
-            ))}
-            <a
-              href="/careers"
-              onClick={handleCareersClick}
-              className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold text-[#E30613] hover:bg-neutral-100"
-            >
-              <Briefcase className="h-4 w-4" />
-              Careers
-            </a>
-            <a
-              href="#contact"
-              onClick={(e) => handleSectionClick(e, '#contact')}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0A0A0B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#E30613]"
-            >
-              Partner With Us
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+      {/* Full-Width Image Mega-Menu (Desktop) */}
+      {activeMegaMenu && (
+        <div className="hidden border-t border-neutral-200 bg-[#F3F4F6] shadow-lg lg:block">
+          <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-5 gap-6">
+              {activeMegaMenu.items.map((item) => (
+                <button
+                  key={`${activeMegaMenu.id}-${item.title}`}
+                  type="button"
+                  onClick={() => executeItemAction(item)}
+                  className="group text-left focus:outline-none"
+                >
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-neutral-200">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="mt-2.5 text-xs font-medium tracking-wider text-neutral-700 uppercase transition-colors group-hover:text-[#E30613]">
+                    {item.title}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Search Bar */}
+      {searchOpen && (
+        <div className="border-t border-neutral-200 bg-[#F3F4F6] shadow-lg">
+          <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 lg:px-8">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Innovation Hub, Digital Transformation, Products, Careers, HR Portal..."
+                className="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pr-4 pl-10 text-sm text-neutral-900 focus:border-[#E30613] focus:outline-none"
+              />
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {searchResults.map((item) => (
+                <button
+                  key={`${item.category}-${item.title}`}
+                  type="button"
+                  onClick={() => executeItemAction(item)}
+                  className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-white p-2 text-left transition-colors hover:border-[#E30613]"
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="h-10 w-14 shrink-0 rounded object-cover"
+                  />
+                  <div>
+                    <div className="text-[10px] font-semibold tracking-wider text-[#E30613] uppercase">
+                      {item.category}
+                    </div>
+                    <div className="text-xs font-semibold text-[#0A0A0B]">{item.title}</div>
+                  </div>
+                </button>
+              ))}
+              {searchResults.length === 0 && (
+                <p className="col-span-3 text-xs text-neutral-500">No matching pages found.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="border-t border-neutral-200 bg-white px-4 py-4 lg:hidden">
+          <div className="flex flex-col gap-1">
+            {MEGA_MENUS.map((menu) => {
+              const hasItems = menu.items.length > 0;
+              const expanded = mobileExpanded === menu.id;
+              return (
+                <div key={menu.id} className="border-b border-neutral-100 py-1.5">
+                  <div className="flex items-center justify-between">
+                    <a
+                      href={menu.href}
+                      onClick={(e) => {
+                        handleTopClick(e, menu);
+                        setMobileOpen(false);
+                      }}
+                      className="py-1.5 text-xs font-semibold tracking-wider text-[#0A0A0B] uppercase"
+                    >
+                      {menu.label}
+                    </a>
+                    {hasItems && (
+                      <button
+                        type="button"
+                        aria-label={`Expand ${menu.label}`}
+                        onClick={() => setMobileExpanded(expanded ? null : menu.id)}
+                        className="rounded p-1 text-neutral-500 hover:bg-neutral-100"
+                      >
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                    )}
+                  </div>
+                  {hasItems && expanded && (
+                    <div className="mt-2 grid grid-cols-2 gap-3 pb-2">
+                      {menu.items.map((item) => (
+                        <button
+                          key={item.title}
+                          type="button"
+                          onClick={() => executeItemAction(item)}
+                          className="text-left"
+                        >
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="aspect-[16/9] w-full rounded object-cover"
+                          />
+                          <div className="mt-1 text-[11px] font-medium text-neutral-700 uppercase">
+                            {item.title}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
