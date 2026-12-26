@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import gsap from 'gsap';
-import { ArrowUpRight, Box, Building2, Layers, RotateCw } from 'lucide-react';
-import { buildCampusEnvironment } from './campus3d/buildCampusEnvironment';
-import { buildFactoryBuilding } from './campus3d/buildFactoryBuilding';
+import { useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  Box,
+  Building2,
+  Eye,
+  Layers,
+  Pause,
+  Play,
+  Users,
+} from 'lucide-react';
 
 const BUILDINGS = [
   {
@@ -16,9 +19,9 @@ const BUILDINGS = [
     focus: 'Flagship SMT & Smartphone Assembly',
     floors: '4 Floors · ESD S20.20 Cleanroom',
     lines: '14 High-Speed SMT + Final Assembly Lines',
-    pos: [-6.4, 0, -3.4],
-    size: [4.2, 2.5, 3.1],
-    stories: 4,
+    exteriorImage: '/ismartu-images/image18.png',
+    interiorImage: '/ismartu-images/image15.jpeg',
+    interiorCaption: 'Live SMT Cleanroom · Engineers & FUJI Lines',
   },
   {
     id: 'd197',
@@ -28,9 +31,9 @@ const BUILDINGS = [
     focus: 'TWS Earbuds & Wearable Audio',
     floors: '3 Floors · Acoustic Test Chambers',
     lines: '10 Automated Audio & Battery Lines',
-    pos: [-5.8, 0, 3.6],
-    size: [3.8, 2.0, 2.9],
-    stories: 3,
+    exteriorImage: '/ismartu-images/image19.png',
+    interiorImage: '/ismartu-images/image16.jpeg',
+    interiorCaption: 'High-Volume Assembly Line · Noida Workforce',
   },
   {
     id: 'd199',
@@ -40,268 +43,46 @@ const BUILDINGS = [
     focus: 'Smart Speakers & Multi-Line PCBA',
     floors: '4 Floors · 3D AOI & SPI Inspection',
     lines: '12 PCBA & Speaker Integration Lines',
-    pos: [2.2, 0, -3.5],
-    size: [4.4, 2.8, 3.2],
-    stories: 4,
+    exteriorImage: '/ismartu-images/image17.png',
+    interiorImage: '/ismartu-images/image31.png',
+    interiorCaption: 'Automated PCBA & Optical Inspection',
   },
   {
     id: 'c39',
     code: 'C-39',
     name: 'Campus 04 · Phase II',
     year: '2024',
-    focus: 'Smart TVs, RF Lab & Smart Warehouse',
-    floors: '5 Floors · Automated Logistics Hub',
-    lines: '16 Large-Format Display & RF Lines',
-    pos: [3.8, 0, 3.8],
-    size: [5.0, 3.5, 3.5],
-    stories: 5,
+    focus: '5G Smartphones, RF Lab & Smart Warehouse',
+    floors: '5 Floors · 25,000 m² Production Campus',
+    lines: '1.2M 5G Smartphones / Month Capacity',
+    exteriorImage: '/ismartu-images/image1.png',
+    interiorImage: '/ismartu-images/image4.png',
+    interiorCaption: 'ISMARTU C-39 Illuminated Flagship Campus',
   },
-];
-
-const CAMERA_PRESETS = [
-  { id: 'iso', label: 'Isometric 3D', pos: [14.5, 11.2, 16.5] },
-  { id: 'front', label: 'Elevation', pos: [0.5, 5.2, 20.5] },
-  { id: 'aerial', label: 'Aerial Plan', pos: [0.2, 22.5, 6.2] },
 ];
 
 export default function Campus3DShowcase({ onNavigatePage }) {
   const [selectedId, setSelectedId] = useState('c39');
-  const [hoveredId, setHoveredId] = useState(null);
-  const [cameraPreset, setCameraPreset] = useState(CAMERA_PRESETS[0]);
-
-  const canvasWrapRef = useRef(null);
-  const cameraRef = useRef(null);
-  const controlsRef = useRef(null);
-  const buildingRefs = useRef({});
+  const [viewMode, setViewMode] = useState('exterior');
+  const [autoTour, setAutoTour] = useState(true);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const selected = BUILDINGS.find((b) => b.id === selectedId) || BUILDINGS[3];
 
   useEffect(() => {
-    const container = canvasWrapRef.current;
-    if (!container) return undefined;
+    if (!autoTour) return undefined;
+    const timer = window.setInterval(() => {
+      setViewMode((prev) => (prev === 'exterior' ? 'interior' : 'exterior'));
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [autoTour, selectedId]);
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      return undefined;
-    }
-
-    const width = container.clientWidth || 720;
-    const height = container.clientHeight || 460;
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#090a0e');
-    scene.fog = new THREE.Fog('#090a0e', 28, 56);
-
-    // HDRI-style PBR Environment Reflections via PMREMGenerator
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.2, 120);
-    camera.position.set(...CAMERA_PRESETS[0].pos);
-    cameraRef.current = camera;
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enableZoom = false;
-    controls.enablePan = false;
-    controls.minDistance = 8;
-    controls.maxDistance = 34;
-    controls.maxPolarAngle = Math.PI / 2 - 0.06;
-    controls.target.set(0, 1.0, 0);
-    controls.update();
-    controlsRef.current = controls;
-
-    // Cinematic 3-Point Architectural Lighting
-    const hemiLight = new THREE.HemisphereLight('#dbeafe', '#18181b', 0.75);
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight('#fff2d6', 2.4);
-    sunLight.position.set(16, 24, 15);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 1024;
-    sunLight.shadow.mapSize.height = 1024;
-    sunLight.shadow.camera.near = 4;
-    sunLight.shadow.camera.far = 65;
-    sunLight.shadow.camera.left = -18;
-    sunLight.shadow.camera.right = 18;
-    sunLight.shadow.camera.top = 18;
-    sunLight.shadow.camera.bottom = -18;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    const rimLight = new THREE.DirectionalLight('#60a5fa', 0.6);
-    rimLight.position.set(-16, 10, -14);
-    scene.add(rimLight);
-
-    const disposables = [];
-    buildCampusEnvironment(scene, disposables);
-
-    const buildingsGroup = new THREE.Group();
-    scene.add(buildingsGroup);
-
-    const clickableMeshes = [];
-    const builtMap = {};
-    BUILDINGS.forEach((b) => {
-      const built = buildFactoryBuilding(b, buildingsGroup, disposables);
-      clickableMeshes.push(built.body);
-      builtMap[b.id] = built;
-    });
-    buildingRefs.current = builtMap;
-
-    // Raycaster for hover + click selection
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-
-    const onPointerDown = (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    };
-
-    const onPointerMove = (e) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickableMeshes, false);
-      const hitId = hits.length > 0 ? hits[0].object.userData.buildingId : null;
-      setHoveredId(hitId);
-      renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
-    };
-
-    const onPointerUp = (e) => {
-      const dx = e.clientX - pointerDownPos.x;
-      const dy = e.clientY - pointerDownPos.y;
-      if (Math.hypot(dx, dy) < 5) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(clickableMeshes, false);
-        if (hits.length > 0 && hits[0].object.userData.buildingId) {
-          setSelectedId(hits[0].object.userData.buildingId);
-        }
-      }
-    };
-
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointermove', onPointerMove, { passive: true });
-    renderer.domElement.addEventListener('pointerup', onPointerUp);
-
-    const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 720;
-      const h = container.clientHeight || 460;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', onResize);
-
-    let rafId = 0;
-    let isVisible = true;
-    const renderLoop = () => {
-      if (!isVisible) {
-        rafId = 0;
-        return;
-      }
-      controls.update();
-      renderer.render(scene, camera);
-      rafId = window.requestAnimationFrame(renderLoop);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
-          rafId = window.requestAnimationFrame(renderLoop);
-        }
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(container);
-
-    renderLoop();
-
-    return () => {
-      observer.disconnect();
-      window.cancelAnimationFrame(rafId);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('resize', onResize);
-      controls.dispose();
-      envRT.dispose();
-      pmrem.dispose();
-      disposables.forEach((d) => d.dispose?.());
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, []);
-
-  // Subtle premium highlight on selected / hovered building
-  useEffect(() => {
-    Object.entries(buildingRefs.current).forEach(([id, obj]) => {
-      const isSelected = id === selectedId;
-      const isHovered = id === hoveredId && !isSelected;
-
-      obj.accentMat.color.set(isSelected ? '#F5C451' : isHovered ? '#E30613' : '#3f3f46');
-      obj.accentMat.emissive.set(isSelected ? '#F5C451' : isHovered ? '#E30613' : '#000000');
-      obj.accentMat.emissiveIntensity = isSelected ? 1.5 : isHovered ? 0.9 : 0;
-
-      gsap.to(obj.bGroup.scale, {
-        y: isSelected ? 1.03 : isHovered ? 1.015 : 1,
-        duration: 0.35,
-        ease: 'power2.out',
-      });
-    });
-  }, [selectedId, hoveredId]);
-
-  const handlePresetClick = (preset) => {
-    setCameraPreset(preset);
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
-    if (!camera || !controls) return;
-    gsap.to(camera.position, {
-      x: preset.pos[0],
-      y: preset.pos[1],
-      z: preset.pos[2],
-      duration: 0.9,
-      ease: 'power3.out',
-      onUpdate: () => controls.update(),
-    });
-  };
-
-  const handleRotateStep = () => {
-    const camera = cameraRef.current;
-    const controls = controlsRef.current;
-    if (!camera || !controls) return;
-    const angle = Math.PI / 4;
-    const nx = camera.position.x * Math.cos(angle) - camera.position.z * Math.sin(angle);
-    const nz = camera.position.x * Math.sin(angle) + camera.position.z * Math.cos(angle);
-    gsap.to(camera.position, {
-      x: nx,
-      z: nz,
-      duration: 0.75,
-      ease: 'power2.out',
-      onUpdate: () => controls.update(),
-    });
+  const handlePointerMove = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -py * 6, ry: px * 8 });
   };
 
   return (
@@ -311,51 +92,108 @@ export default function Campus3DShowcase({ onNavigatePage }) {
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#F5C451] uppercase">
               <Box className="h-3.5 w-3.5" />
-              PBR 3D Architectural Campus Twin
+              Real Noida Campuses &amp; Live Factory Floor
             </div>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Noida 3D Campus Architecture<span className="text-[#E30613]">.</span>
+              Real-World Campus &amp; Workforce Tour<span className="text-[#E30613]">.</span>
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-neutral-400">
-              Drag to orbit, scroll to zoom, or click any 3D facility building to inspect its
-              manufacturing lines, cleanroom specs, and production focus.
+              Explore ISMARTU’s actual Noida buildings and 6,000+ engineers &amp; operators on the
+              cleanroom SMT and assembly lines.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {CAMERA_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handlePresetClick(preset)}
-                className={`rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
-                  cameraPreset.id === preset.id
-                    ? 'bg-[#E30613] text-white'
-                    : 'border border-white/15 bg-white/5 text-neutral-300 hover:bg-white/10'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
             <button
               type="button"
-              onClick={handleRotateStep}
-              aria-label="Rotate 3D campus"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 font-mono text-xs font-semibold text-neutral-300 hover:bg-white/10"
+              onClick={() => setViewMode('exterior')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                viewMode === 'exterior'
+                  ? 'bg-[#E30613] text-white'
+                  : 'border border-white/15 bg-white/5 text-neutral-300 hover:bg-white/10'
+              }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
-              Rotate
+              <Eye className="h-3.5 w-3.5" />
+              Building Exterior
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('interior')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-semibold transition-colors ${
+                viewMode === 'interior'
+                  ? 'bg-[#E30613] text-white'
+                  : 'border border-white/15 bg-white/5 text-neutral-300 hover:bg-white/10'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Factory Floor &amp; Team
+            </button>
+            <button
+              type="button"
+              onClick={() => setAutoTour((t) => !t)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5C451]/40 bg-[#F5C451]/10 px-3 py-1.5 font-mono text-xs font-semibold text-[#F5C451] hover:bg-[#F5C451]/20"
+            >
+              {autoTour ? (
+                <>
+                  <Pause className="h-3.5 w-3.5" />
+                  Pause Reel
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  Play Reel
+                </>
+              )}
             </button>
           </div>
         </div>
 
         <div className="mt-10 grid items-center gap-8 lg:grid-cols-12">
-          {/* Interactive Three.js PBR 3D Campus Viewport */}
-          <div className="relative h-[400px] overflow-hidden rounded-3xl border border-white/10 bg-[#090a0e] sm:h-[470px] lg:col-span-7">
-            <div ref={canvasWrapRef} className="h-full w-full" />
-            <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-white/10 bg-black/75 px-3 py-1.5 font-mono text-[11px] text-neutral-300 backdrop-blur-xs">
-              ACTIVE: <span className="font-bold text-[#F5C451]">{selected.code}</span> ·{' '}
-              {selected.name} · <span className="text-neutral-400">Drag to Orbit</span>
+          {/* 3D Parallax Real-Photo Cinematic Viewport */}
+          <div
+            style={{ perspective: '1100px' }}
+            className="lg:col-span-7"
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+          >
+            <div
+              className="relative h-[280px] overflow-hidden rounded-3xl border border-white/15 bg-[#090a0e] shadow-2xl transition-transform duration-300 ease-out sm:h-[380px] lg:h-[460px]"
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+              }}
+            >
+              <img
+                src={selected.exteriorImage}
+                alt={`${selected.code} exterior`}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+                  viewMode === 'exterior' ? 'scale-105 opacity-100' : 'scale-100 opacity-0'
+                }`}
+              />
+              <img
+                src={selected.interiorImage}
+                alt={`${selected.code} factory floor`}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${
+                  viewMode === 'interior' ? 'scale-105 opacity-100' : 'scale-100 opacity-0'
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+              />
+
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#E30613]" />
+                {viewMode === 'exterior' ? 'REAL CAMPUS EXTERIOR' : selected.interiorCaption}
+              </div>
+
+              <div className="absolute right-4 bottom-4 left-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-black/75 px-4 py-2.5 font-mono text-xs text-neutral-200 backdrop-blur-xs">
+                <span>
+                  <strong className="text-[#F5C451]">{selected.code}</strong> · {selected.name}
+                </span>
+                <span className="text-[11px] text-neutral-400">
+                  Move cursor for 3D parallax
+                </span>
+              </div>
             </div>
           </div>
 

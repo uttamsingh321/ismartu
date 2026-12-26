@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import StatsBand from './components/StatsBand';
 import ManufacturingExcellenceBand from './components/ManufacturingExcellenceBand';
 import Campus3DShowcase from './components/Campus3DShowcase';
+import GlobalParticleSection from './components/GlobalParticleSection';
 import PartnersAndQualityBand from './components/PartnersAndQualityBand';
 import QuickJumpDirectory from './components/QuickJumpDirectory';
 import AboutSection from './components/AboutSection';
@@ -271,8 +272,18 @@ export default function App() {
     </div>
   );
 
+  const pageKey = route.isPrivacyPolicy
+    ? 'privacy-policy'
+    : route.isHrPortal
+      ? 'hr-portal'
+      : route.isInnovationHub
+        ? `innovation-${route.innovationSlug || 'hub'}`
+        : route.isCareers
+          ? 'careers'
+          : route.page;
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-white text-neutral-950">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-white text-neutral-950">
       <Navbar
         isCareers={route.isCareers}
         isHrPortal={route.isHrPortal}
@@ -284,7 +295,7 @@ export default function App() {
         onNavigateInnovation={navigateToInnovation}
         onNavigateHome={navigateToHome}
       />
-      <main>
+      <main key={pageKey} className="animate-page-enter flex-1">
         {route.isPrivacyPolicy ? (
           <PrivacyPolicyPage onBackHome={() => navigateToPage('home')} />
         ) : route.isHrPortal ? (
@@ -358,6 +369,10 @@ export default function App() {
               onNavigateInnovation={navigateToInnovation}
             />
             <Campus3DShowcase onNavigatePage={navigateToPage} />
+            <GlobalParticleSection
+              onNavigateInnovation={navigateToInnovation}
+              onNavigatePage={navigateToPage}
+            />
             <PartnersAndQualityBand />
             <QuickJumpDirectory
               onNavigatePage={navigateToPage}

@@ -6,7 +6,10 @@ import {
   Tv,
   Check,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+import productVideos from '../data/productVideos.json';
 
 const products = [
   {
@@ -14,7 +17,8 @@ const products = [
     name: 'Smartphones & Mobile Devices',
     tag: '4G / 5G HANDSETS',
     icon: Smartphone,
-    image: '/ismartu-images/image54.png',
+    image: '/ismartu-images/infinix-note-60-ultra.jpg',
+    isShowcasePhone: true,
     summary:
       'High-density 5G & 4G smartphones, foldable/flip devices, feature phones, tablets, 01005/POP stacked PCBA, and automated RF calibration.',
     specs: [
@@ -34,6 +38,7 @@ const products = [
     tag: 'WEARABLES · AUDIO · POS',
     icon: Headphones,
     image: '/ismartu-images/image64.png',
+    video: '/videos/earbuds-wearables.mp4',
     summary:
       'Ultra-compact TWS acoustic assembly, smartwatches, payment POS/soundbox terminals, ultrasonic sealing, and charging integration.',
     specs: [
@@ -53,6 +58,7 @@ const products = [
     tag: 'PORTABLE & HOME AUDIO',
     icon: Speaker,
     image: '/ismartu-images/image63.png',
+    video: '/videos/smart-speaker.mp4',
     summary:
       'End-to-end driver integration, Class-D amplifier board assembly, acoustic resonance testing, and rugged enclosure finishing.',
     specs: [
@@ -72,6 +78,7 @@ const products = [
     tag: 'LED / QLED / STB',
     icon: Tv,
     image: '/ismartu-images/image66.png',
+    video: '/videos/smart-tv.mp4',
     summary:
       'Large-format panel integration, set-top box & mainboard assembly, optical uniformity checks, and 24-hour burn-in aging.',
     specs: [
@@ -96,6 +103,19 @@ const bentoSpanClasses = {
 
 export default function ProductLines() {
   const [activeId, setActiveId] = useState(products[0].id);
+  const [reelIndices, setReelIndices] = useState({
+    mobile: 0,
+    buds: 0,
+    speakers: 0,
+    tv: 0,
+  });
+
+  const stepReel = (id, delta, total) => {
+    setReelIndices((prev) => ({
+      ...prev,
+      [id]: (prev[id] + delta + total) % total,
+    }));
+  };
   const active = products.find((p) => p.id === activeId) || products[0];
   const ActiveIcon = active.icon;
 
@@ -238,14 +258,95 @@ export default function ProductLines() {
                     </div>
                   </div>
 
-                  {/* Real Product Visual */}
-                  <div className="mt-5 flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/80 bg-white p-4">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
+                  {/* Real 10-Video Product Reel */}
+                  {(() => {
+                    const playlist = productVideos[item.id] || [
+                      { src: item.video, model: item.name },
+                    ];
+                    const reelIdx = (reelIndices[item.id] || 0) % playlist.length;
+                    const currentReel = playlist[reelIdx];
+                    const currentVideoSrc =
+                      typeof currentReel === 'string' ? currentReel : currentReel.src;
+                    const currentModel =
+                      typeof currentReel === 'string' ? item.name : currentReel.model;
+
+                    return (
+                      <div className="relative mt-5 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0e0f12] shadow-lg">
+                        <video
+                          key={currentVideoSrc}
+                          src={currentVideoSrc}
+                          poster={item.image}
+                          autoPlay
+                          muted
+                          playsInline
+                          preload="metadata"
+                          onEnded={() => stepReel(item.id, 1, playlist.length)}
+                          className="h-full w-full object-cover"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30"
+                        />
+
+                        {/* Top Bar: Model Name + Live Reel Counter */}
+                        <div className="absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5C451]/45 bg-black/75 px-3 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-xs">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E30613]" />
+                            {currentModel}
+                          </span>
+                          <span className="rounded-full border border-white/20 bg-black/70 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F5C451] backdrop-blur-xs">
+                            REEL {String(reelIdx + 1).padStart(2, '0')} / {playlist.length}
+                          </span>
+                        </div>
+
+                        {/* Bottom Controls: Prev / 10 Dots / Next */}
+                        <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1">
+                            {playlist.map((_, idx) => (
+                              <button
+                                key={`${item.id}-dot-${idx}`}
+                                type="button"
+                                aria-label={`Play ${item.name} video ${idx + 1}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setReelIndices((prev) => ({ ...prev, [item.id]: idx }));
+                                }}
+                                className={`h-1.5 rounded-full transition-all ${
+                                  idx === reelIdx
+                                    ? 'w-4 bg-[#E30613]'
+                                    : 'w-1.5 bg-white/45 hover:bg-white/80'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              aria-label={`Previous ${item.name} video`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                stepReel(item.id, -1, playlist.length);
+                              }}
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-[#E30613]"
+                            >
+                              <ChevronLeft className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Next ${item.name} video`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                stepReel(item.id, 1, playlist.length);
+                              }}
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:bg-[#E30613]"
+                            >
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Summary */}
                   <p

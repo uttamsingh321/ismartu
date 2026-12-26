@@ -48,7 +48,7 @@ const MEGA_MENUS = [
         title: 'SMARTPHONES',
         action: 'section',
         target: '#products',
-        image: '/ismartu-images/image54.png',
+        image: '/ismartu-images/infinix-note-60-ultra.jpg',
         contain: true,
       },
       {
@@ -162,14 +162,20 @@ export default function Navbar({
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isScrolled, setIsScrolled] = useState(false);
   const progressBarRef = useRef(null);
 
   const isSubPage = Boolean(isCareers || isHrPortal || isPrivacyPolicy || isInnovation);
+  const isHomeOverlay = activePage === 'home' && !isSubPage;
+  const useLightText =
+    isHomeOverlay && !isScrolled && !activeMenuId && !searchOpen && !mobileOpen;
 
   useEffect(() => {
     let rafId = 0;
     const updateProgress = () => {
       rafId = 0;
+      const scrolled = window.scrollY > 36;
+      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
       if (!progressBarRef.current) return;
       const doc = document.documentElement;
       const maxScroll = doc.scrollHeight - doc.clientHeight;
@@ -280,7 +286,13 @@ export default function Navbar({
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-neutral-200 bg-white"
+      className={`${
+        isHomeOverlay ? 'fixed inset-x-0 top-0' : 'sticky top-0'
+      } z-50 transition-colors duration-300 ${
+        useLightText
+          ? 'border-b border-transparent bg-gradient-to-b from-black/65 via-black/30 to-transparent'
+          : 'border-b border-neutral-200 bg-white/95 backdrop-blur-md'
+      }`}
       onMouseLeave={() => setActiveMenuId(null)}
     >
       <div
@@ -305,7 +317,9 @@ export default function Navbar({
           <img
             src="/ismartu-logo.png"
             alt="ISMARTU"
-            className="h-7 w-auto object-contain sm:h-8"
+            className={`h-7 w-auto object-contain transition-all sm:h-8 ${
+              useLightText ? 'brightness-0 invert' : ''
+            }`}
           />
         </a>
 
@@ -325,7 +339,11 @@ export default function Navbar({
                 onClick={(e) => handleTopClick(e, menu)}
                 aria-expanded={menu.items.length > 0 ? activeMenuId === menu.id : undefined}
                 className={`relative py-4 text-[13px] font-medium tracking-wider uppercase transition-colors ${
-                  active ? 'text-[#0A0A0B]' : 'text-neutral-700 hover:text-[#0A0A0B]'
+                  useLightText
+                    ? 'text-white/90 hover:text-white'
+                    : active
+                      ? 'text-[#0A0A0B]'
+                      : 'text-neutral-700 hover:text-[#0A0A0B]'
                 }`}
               >
                 {menu.label}
@@ -348,7 +366,11 @@ export default function Navbar({
               setActiveMenuId(null);
             }}
             aria-label="Search site"
-            className="inline-flex items-center justify-center rounded-lg p-2 text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-[#0A0A0B]"
+            className={`inline-flex items-center justify-center rounded-lg p-2 transition-colors ${
+              useLightText
+                ? 'text-white/90 hover:bg-white/15 hover:text-white'
+                : 'text-neutral-700 hover:bg-neutral-100 hover:text-[#0A0A0B]'
+            }`}
           >
             {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
@@ -357,7 +379,11 @@ export default function Navbar({
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle navigation"
-            className="inline-flex items-center justify-center rounded-lg p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
+            className={`inline-flex items-center justify-center rounded-lg p-2 lg:hidden ${
+              useLightText
+                ? 'text-white hover:bg-white/15'
+                : 'text-neutral-700 hover:bg-neutral-100'
+            }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

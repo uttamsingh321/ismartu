@@ -9,13 +9,21 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+  }
+  button, a {
+    touch-action: manipulation;
   }
 }
 
@@ -55,6 +63,47 @@
   to {
     transform: scaleX(1);
   }
+}
+
+@keyframes phoneShowcaseFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg) scale(1.02);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1.5deg) scale(1.05);
+  }
+}
+
+@keyframes studioSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-phone-float {
+  animation: phoneShowcaseFloat 5.5s ease-in-out infinite;
+}
+
+.animate-studio-sweep {
+  animation: studioSweep 4.2s ease-in-out infinite;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-fade-up {
@@ -112,6 +161,7 @@
     scroll-behavior: auto;
   }
   .animate-fade-up,
+  .animate-page-enter,
   .animate-tab-panel,
   .animate-modal-in,
   .animate-float-subtle,

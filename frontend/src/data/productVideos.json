@@ -1,0 +1,48 @@
+{
+  "mobile": [
+    { "src": "/videos/infinix-note-60-ultra.mp4", "model": "Infinix Note 60 Ultra · 5G" },
+    { "src": "/videos/infinix-gt50-pro.mp4", "model": "Infinix GT 50 Pro · 5G" },
+    { "src": "/videos/tecno-pova-1.mp4", "model": "TECNO Flagship · 5G" },
+    { "src": "/videos/tecno-pova-2.mp4", "model": "TECNO POVA / CAMON Series" },
+    { "src": "/videos/tecno-pova-3.mp4", "model": "TECNO SPARK 50 · 5G" },
+    { "src": "/videos/realme-1.mp4", "model": "realme 5G Flagship" },
+    { "src": "/videos/realme-2.mp4", "model": "realme Pro+ 5G Series" },
+    { "src": "/videos/realme-3.mp4", "model": "realme GT / P Series 5G" }
+  ],
+  "buds": [
+    { "src": "/videos/earbuds-wearables.mp4", "model": "Wireless Audio & ANC Showcase" },
+    { "src": "/videos/buds-2.mp4", "model": "Studio Headphone Acoustics" },
+    { "src": "/videos/buds-3.mp4", "model": "Smartwatch & Wearable Tech" },
+    { "src": "/videos/buds-4.mp4", "model": "True Wireless Audio Line" },
+    { "src": "/videos/buds-5.mp4", "model": "Active Noise Cancellation" },
+    { "src": "/videos/buds-6.mp4", "model": "Precision Driver Assembly" },
+    { "src": "/videos/buds-7.mp4", "model": "Sport & IPX7 Audio" },
+    { "src": "/videos/buds-8.mp4", "model": "Fitness Wearable Integration" },
+    { "src": "/videos/buds-9.mp4", "model": "Bluetooth 5.x Connectivity" },
+    { "src": "/videos/buds-10.mp4", "model": "Smart Wearable Telemetry" }
+  ],
+  "speakers": [
+    { "src": "/videos/smart-speaker.mp4", "model": "Acoustic Driver Resonance" },
+    { "src": "/videos/speakers-2.mp4", "model": "High-Output Sound System" },
+    { "src": "/videos/speakers-3.mp4", "model": "Studio Audio Calibration" },
+    { "src": "/videos/speakers-4.mp4", "model": "Portable Bluetooth Audio" },
+    { "src": "/videos/speakers-5.mp4", "model": "Class-D Amplifier Testing" },
+    { "src": "/videos/speakers-6.mp4", "model": "Anechoic Chamber Sweep" },
+    { "src": "/videos/speakers-7.mp4", "model": "Compact Desk Audio" },
+    { "src": "/videos/speakers-8.mp4", "model": "Multi-Room Smart Sound" },
+    { "src": "/videos/speakers-9.mp4", "model": "Far-Field Mic Array" },
+    { "src": "/videos/speakers-10.mp4", "model": "Voice-Assistant Audio Hub" }
+  ],
+  "tv": [
+    { "src": "/videos/smart-tv.mp4", "model": "4K QLED Smart TV Line" },
+    { "src": "/videos/tv-2.mp4", "model": "Cinema HDR10+ Display" },
+    { "src": "/videos/tv-3.mp4", "model": "Large-Format LED Panel" },
+    { "src": "/videos/tv-4.mp4", "model": "Smart OS & Connectivity" },
+    { "src": "/videos/tv-5.mp4", "model": "Optical Uniformity QC" },
+    { "src": "/videos/tv-6.mp4", "model": "Set-Top Box & Media Hub" },
+    { "src": "/videos/tv-7.mp4", "model": "32\"–75\" Panel Assembly" },
+    { "src": "/videos/tv-8.mp4", "model": "Colorimetry & White Balance" },
+    { "src": "/videos/tv-9.mp4", "model": "Home Entertainment Display" },
+    { "src": "/videos/tv-10.mp4", "model": "24-Hr Burn-In Tested" }
+  ]
+}
