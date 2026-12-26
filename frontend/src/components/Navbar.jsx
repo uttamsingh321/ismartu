@@ -11,36 +11,31 @@ const MEGA_MENUS = [
         title: 'OUR STORY',
         action: 'section',
         target: '#about',
-        image:
-          'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image1.png',
       },
       {
         title: 'OUR LEGACY',
         action: 'section',
         target: '#journey',
-        image:
-          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image4.png',
       },
       {
         title: 'NOIDA CAMPUSES',
         action: 'section',
         target: '#journey',
-        image:
-          'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image14.png',
       },
       {
         title: 'POLICIES & CULTURE',
         action: 'section',
         target: '#policies',
-        image:
-          'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image8.jpeg',
       },
       {
         title: 'CERTIFICATIONS',
         action: 'section',
         target: '#journey',
-        image:
-          'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image25.png',
       },
     ],
   },
@@ -53,31 +48,31 @@ const MEGA_MENUS = [
         title: 'SMARTPHONES',
         action: 'section',
         target: '#products',
-        image: '/images/product-smartphone.jpg',
+        image: '/ismartu-images/image54.png',
       },
       {
         title: 'TWS EARBUDS',
         action: 'section',
         target: '#products',
-        image: '/images/product-earbuds.jpg',
+        image: '/ismartu-images/image64.png',
       },
       {
         title: 'SMART SPEAKERS',
         action: 'section',
         target: '#products',
-        image: '/images/product-speaker.jpg',
+        image: '/ismartu-images/image63.png',
       },
       {
         title: 'SMART TVS',
         action: 'section',
         target: '#products',
-        image: '/images/product-smarttv.jpg',
+        image: '/ismartu-images/image66.png',
       },
       {
         title: 'SMT & ASSEMBLY',
         action: 'section',
         target: '#process',
-        image: '/images/factory-smt.jpg',
+        image: '/ismartu-images/image15.jpeg',
       },
     ],
   },
@@ -90,36 +85,31 @@ const MEGA_MENUS = [
         title: 'DIGITAL TRANSFORMATION',
         action: 'innovation',
         target: 'digital-transformation',
-        image:
-          'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image31.png',
       },
       {
         title: 'RESEARCH & DEVELOPMENT',
         action: 'innovation',
         target: 'research-and-development',
-        image:
-          'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image59.png',
       },
       {
         title: 'DESIGN & PROTOTYPING',
         action: 'innovation',
         target: 'design-and-prototyping',
-        image:
-          'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image65.png',
       },
       {
         title: 'MANUFACTURING & ASSEMBLY',
         action: 'innovation',
         target: 'manufacturing-and-assembly',
-        image:
-          'https://images.unsplash.com/photo-1565043666747-69f6646db940?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image15.jpeg',
       },
       {
         title: 'QUALITY & PERFORMANCE',
         action: 'innovation',
         target: 'quality-and-performance',
-        image:
-          'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image16.jpeg',
       },
     ],
   },
@@ -132,15 +122,13 @@ const MEGA_MENUS = [
         title: 'LIFE AT ISMARTU',
         action: 'section',
         target: '#policies',
-        image:
-          'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image8.jpeg',
       },
       {
         title: 'JOB OPENINGS',
         action: 'careers',
         target: '/careers',
-        image:
-          'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=600&q=80',
+        image: '/ismartu-images/image9.jpeg',
       },
     ],
   },

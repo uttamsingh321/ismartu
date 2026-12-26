@@ -14,14 +14,14 @@ const products = [
     name: 'Smartphones & Mobile Devices',
     tag: '4G / 5G HANDSETS',
     icon: Smartphone,
-    image: '/images/product-smartphone.jpg',
+    image: '/ismartu-images/image54.png',
     summary:
-      'High-density multi-layer PCBA, precision display lamination, camera module alignment, and automated RF calibration.',
+      'High-density 5G & 4G smartphones, foldable/flip devices, feature phones, tablets, 01005/POP stacked PCBA, and automated RF calibration.',
     specs: [
-      '01005 & BGA high-density SMT placement',
-      'Cleanroom optical display & touch bonding',
-      'Multi-band 4G/5G RF & SAR shield testing',
-      'Automated camera focus & sensor calibration',
+      '01005, POP & BGA high-density SMT placement',
+      'Foldable, curved display & cleanroom bonding',
+      'Multi-band 4G/5G RF, SAR & 5G module testing',
+      'Tablets, feature phones & camera calibration',
     ],
     metrics: [
       { label: 'Line Tact Time', value: '12 sec/unit' },
@@ -30,12 +30,12 @@ const products = [
   },
   {
     id: 'buds',
-    name: 'TWS Earbuds & Wearables',
-    tag: 'TRUE WIRELESS AUDIO',
+    name: 'TWS Earbuds, Smartwatches & POS',
+    tag: 'WEARABLES · AUDIO · POS',
     icon: Headphones,
-    image: '/images/product-earbuds.jpg',
+    image: '/ismartu-images/image64.png',
     summary:
-      'Ultra-compact acoustic assembly, ANC microphone tuning, precision ultrasonic sealing, and charging case integration.',
+      'Ultra-compact TWS acoustic assembly, smartwatches, payment POS/soundbox terminals, ultrasonic sealing, and charging integration.',
     specs: [
       'Micro-PCBA & flexible circuit soldering',
       'Anechoic chamber frequency & ANC calibration',
@@ -52,7 +52,7 @@ const products = [
     name: 'Bluetooth & Smart Speakers',
     tag: 'PORTABLE & HOME AUDIO',
     icon: Speaker,
-    image: '/images/product-speaker.jpg',
+    image: '/ismartu-images/image63.png',
     summary:
       'End-to-end driver integration, Class-D amplifier board assembly, acoustic resonance testing, and rugged enclosure finishing.',
     specs: [
@@ -68,12 +68,12 @@ const products = [
   },
   {
     id: 'tv',
-    name: 'Smart TVs & Displays',
-    tag: 'LED / QLED / 4K',
+    name: 'Smart TVs & Set-Top Boxes',
+    tag: 'LED / QLED / STB',
     icon: Tv,
-    image: '/images/product-smarttv.jpg',
+    image: '/ismartu-images/image66.png',
     summary:
-      'Large-format panel integration, mainboard & power-supply assembly, optical uniformity checks, and 24-hour burn-in aging.',
+      'Large-format panel integration, set-top box & mainboard assembly, optical uniformity checks, and 24-hour burn-in aging.',
     specs: [
       '32" to 75"+ panel & backlight module assembly',
       'Mainboard, T-Con & Wi-Fi/BT integration',

@@ -28,7 +28,12 @@ const NOIDA_CAMPUSES = [
   {
     code: 'C-39',
     zone: 'Phase II, Noida',
-    focus: 'Smart TVs & Strategic Expansion',
+    focus: '5G Smartphones & Smart TVs (25,000 m²)',
+  },
+  {
+    code: 'HQ-142',
+    zone: 'Advant IT Park, Sector-142, Noida',
+    focus: 'Registered Office · Unit B-301, 3rd Flr, Tower B',
   },
 ];
 

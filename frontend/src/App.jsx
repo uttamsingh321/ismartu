@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import StatsBand from './components/StatsBand';
 import ManufacturingExcellenceBand from './components/ManufacturingExcellenceBand';
 import Campus3DShowcase from './components/Campus3DShowcase';
+import PartnersAndQualityBand from './components/PartnersAndQualityBand';
 import QuickJumpDirectory from './components/QuickJumpDirectory';
 import AboutSection from './components/AboutSection';
 import JourneyAndCertifications from './components/JourneyAndCertifications';
@@ -331,6 +332,7 @@ export default function App() {
           <>
             {renderPageSwitcherBar()}
             <ManufacturingProcess />
+            <PartnersAndQualityBand />
             <Campus3DShowcase onNavigatePage={navigateToPage} />
           </>
         ) : route.page === 'policies' ? (
@@ -356,6 +358,7 @@ export default function App() {
               onNavigateInnovation={navigateToInnovation}
             />
             <Campus3DShowcase onNavigatePage={navigateToPage} />
+            <PartnersAndQualityBand />
             <QuickJumpDirectory
               onNavigatePage={navigateToPage}
               onNavigateInnovation={navigateToInnovation}
