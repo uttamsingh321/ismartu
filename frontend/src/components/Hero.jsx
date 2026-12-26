@@ -95,7 +95,7 @@ export default function Hero({ onNavigatePage, onNavigateInnovation, onNavigateC
       {/* Full-Bleed 15-Second Company Opening Video */}
       <video
         ref={bgVideoRef}
-        src="/videos/ismartu-intro-15s.mp4?v=3"
+        src="/videos/ismartu-intro-15s.mp4?v=4"
         poster="/ismartu-images/image1.png"
         autoPlay
         muted
