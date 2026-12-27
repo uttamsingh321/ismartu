@@ -15,6 +15,11 @@ import ManufacturingProcess from './components/ManufacturingProcess';
 import InnovationHubSection from './components/InnovationHubSection';
 import DigitalTransformationPage from './components/DigitalTransformationPage';
 import InnovationPillarPage from './components/InnovationPillarPage';
+import CustomerPage from './components/CustomerPage';
+import ScrollImageSequence from './components/ScrollImageSequence';
+import ScrollDriven3DModel from './components/ScrollDriven3DModel';
+import ScrollExplodedView from './components/ScrollExplodedView';
+import PinnedScrollStory from './components/PinnedScrollStory';
 import PoliciesAndCulture from './components/PoliciesAndCulture';
 import ContactSection from './components/ContactSection';
 import CareerPage from './components/CareerPage';
@@ -73,16 +78,32 @@ function parseRoute() {
     innovationSlug = rawRest.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
   }
 
+  const isCustomers =
+    !isPrivacyPolicy &&
+    !isHrPortal &&
+    !isInnovationHub &&
+    (pathname.startsWith('/customers') ||
+      hashPath.startsWith('#customers'));
+
+  let customerSlug = '';
+  if (isCustomers) {
+    const rawRest = pathname.startsWith('/customers')
+      ? pathname.slice('/customers'.length)
+      : hashPath.slice('#customers'.length);
+    customerSlug = rawRest.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+  }
+
   const isCareers =
     !isPrivacyPolicy &&
     !isHrPortal &&
     !isInnovationHub &&
+    !isCustomers &&
     (pathname.startsWith('/careers') ||
       hashPath.startsWith('#careers') ||
       Boolean(jobId));
 
   let page = 'home';
-  if (!isPrivacyPolicy && !isHrPortal && !isInnovationHub && !isCareers) {
+  if (!isPrivacyPolicy && !isHrPortal && !isInnovationHub && !isCustomers && !isCareers) {
     if (pathname.startsWith('/about') || hashPath === '#about' || hashPath === '#journey') {
       page = 'about';
     } else if (pathname.startsWith('/products') || hashPath === '#products') {
@@ -103,6 +124,8 @@ function parseRoute() {
     isPrivacyPolicy,
     isInnovationHub,
     innovationSlug,
+    isCustomers,
+    customerSlug,
     jobId,
     source,
   };
@@ -227,6 +250,25 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const navigateToCustomer = (slug = '') => {
+    const cleanSlug = (slug || '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
+    const targetPath = cleanSlug ? `/customers/${cleanSlug}` : '/customers';
+    window.history.pushState({}, '', targetPath);
+    setRoute({
+      page: 'customers',
+      isCareers: false,
+      isHrPortal: false,
+      isPrivacyPolicy: false,
+      isInnovationHub: false,
+      innovationSlug: '',
+      isCustomers: true,
+      customerSlug: cleanSlug,
+      jobId: '',
+      source: '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateToHome = (sectionHash = '') => {
     if (sectionHash === '#innovation-hub') {
       navigateToInnovation('');
@@ -278,9 +320,11 @@ export default function App() {
       ? 'hr-portal'
       : route.isInnovationHub
         ? `innovation-${route.innovationSlug || 'hub'}`
-        : route.isCareers
-          ? 'careers'
-          : route.page;
+        : route.isCustomers
+          ? `customers-${route.customerSlug || 'all'}`
+          : route.isCareers
+            ? 'careers'
+            : route.page;
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-white text-neutral-950">
@@ -289,10 +333,14 @@ export default function App() {
         isHrPortal={route.isHrPortal}
         isPrivacyPolicy={route.isPrivacyPolicy}
         isInnovation={route.isInnovationHub}
+        innovationSlug={route.innovationSlug}
+        isCustomers={route.isCustomers}
+        customerSlug={route.customerSlug}
         activePage={route.page}
         onNavigateCareers={navigateToCareers}
         onNavigateHrPortal={navigateToHrPortal}
         onNavigateInnovation={navigateToInnovation}
+        onNavigateCustomer={navigateToCustomer}
         onNavigateHome={navigateToHome}
       />
       <main key={pageKey} className="animate-page-enter flex-1">
@@ -318,6 +366,13 @@ export default function App() {
               onNavigateContact={() => navigateToPage('contact')}
             />
           )
+        ) : route.isCustomers ? (
+          <CustomerPage
+            slug={route.customerSlug}
+            onBackHome={() => navigateToPage('home')}
+            onNavigateCustomer={navigateToCustomer}
+            onNavigateContact={() => navigateToPage('contact')}
+          />
         ) : route.isCareers ? (
           <CareerPage
             initialJobId={route.jobId}
@@ -338,11 +393,13 @@ export default function App() {
           <>
             {renderPageSwitcherBar()}
             <ProductLines />
+            <ScrollExplodedView />
           </>
         ) : route.page === 'process' ? (
           <>
             {renderPageSwitcherBar()}
             <ManufacturingProcess />
+            <ScrollImageSequence />
             <PartnersAndQualityBand />
             <Campus3DShowcase onNavigatePage={navigateToPage} />
           </>
@@ -368,6 +425,8 @@ export default function App() {
               onNavigatePage={navigateToPage}
               onNavigateInnovation={navigateToInnovation}
             />
+            <ScrollDriven3DModel />
+            <PinnedScrollStory onNavigateInnovation={navigateToInnovation} />
             <Campus3DShowcase onNavigatePage={navigateToPage} />
             <GlobalParticleSection
               onNavigateInnovation={navigateToInnovation}
