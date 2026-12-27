@@ -274,14 +274,14 @@ export default function ParticleGlobeCanvas() {
 
     let rafId = 0;
     let isVisible = true;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       if (!isVisible) {
         rafId = 0;
         return;
       }
-      const elapsed = clock.getElapsedTime();
+      const elapsed = (performance.now() - startTime) * 0.001;
       currentMouse.x += (targetMouse.x - currentMouse.x) * 0.05;
       currentMouse.y += (targetMouse.y - currentMouse.y) * 0.05;
 

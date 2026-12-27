@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Cpu, Film } from 'lucide-react';
 import { useScrollProgress } from '../hooks/useScrollProgress';
 
@@ -35,8 +35,6 @@ const MODEL_STAGES = [
 
 export default function ScrollDriven3DModel() {
   const containerRef = useRef(null);
-  const videoRef = useRef(null);
-  const [duration, setDuration] = useState(0);
   const progress = useScrollProgress(containerRef);
 
   const activeStageIndex = Math.min(
@@ -45,32 +43,23 @@ export default function ScrollDriven3DModel() {
   );
   const activeStage = MODEL_STAGES[activeStageIndex];
 
-  // Scrub video playback frame-by-frame with scroll progress
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !duration) return;
-    const targetTime = Math.min(duration - 0.05, Math.max(0, progress * duration));
-    if (Math.abs(video.currentTime - targetTime) > 0.03) {
-      video.currentTime = targetTime;
-    }
-  }, [progress, duration]);
-
-  // Smoothly interpolate cinematic camera angle (tilt, pan, dolly zoom) across scroll
+  // Smoothly shift only the camera angle (tilt, pan, dolly zoom) as you scroll
+  // while the 1080p video plays smoothly & continuously without scrubbing stutter
   const rotY = Math.sin(progress * Math.PI * 2) * 7.5;
   const rotX = Math.cos(progress * Math.PI * 1.5) * 4.5;
-  const scale = 1.04 + Math.sin(progress * Math.PI) * 0.1;
-  const panX = Math.sin(progress * Math.PI * 2) * -14;
-  const panY = Math.cos(progress * Math.PI) * 8;
+  const scale = 1.04 + Math.sin(progress * Math.PI) * 0.08;
+  const panX = Math.sin(progress * Math.PI * 2) * -12;
+  const panY = Math.cos(progress * Math.PI) * 7;
 
   return (
     <section
       ref={containerRef}
-      className="relative h-[230vh] border-t border-white/10 bg-[#070709] text-white"
-      aria-label="Scroll-driven cinematic hardware assembly showcase"
+      className="relative h-[220vh] border-t border-white/10 bg-[#070709] text-white"
+      aria-label="Cinematic hardware assembly showcase"
     >
       <div className="sticky top-16 flex h-[calc(100dvh-4rem)] items-center overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-12">
-          {/* Left: Scroll-Scrubbed 1080p Video with Cinematic Camera Angles */}
+          {/* Left: Continuous 1080p Video with Cinematic Scroll-Driven Camera Angles */}
           <div className="lg:col-span-7">
             <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-black shadow-2xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-[#0c0d12] px-5 py-3">
@@ -79,7 +68,7 @@ export default function ScrollDriven3DModel() {
                   Cinematic Assembly Sequence · 1080p
                 </span>
                 <span className="font-mono text-[11px] text-neutral-400">
-                  {activeStage.angleLabel} · {Math.round(progress * 100)}%
+                  {activeStage.angleLabel}
                 </span>
               </div>
 
@@ -88,13 +77,13 @@ export default function ScrollDriven3DModel() {
                 style={{ perspective: '1200px' }}
               >
                 <video
-                  ref={videoRef}
                   src="/videos/smartphone-hardware-showcase.mp4"
+                  autoPlay
+                  loop
                   muted
                   playsInline
                   preload="auto"
-                  onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-                  className="h-full w-full object-cover transition-transform duration-150 ease-out will-change-transform"
+                  className="h-full w-full object-cover transition-transform duration-200 ease-out will-change-transform"
                   style={{
                     transform: `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(
                       2,
@@ -118,7 +107,7 @@ export default function ScrollDriven3DModel() {
 
               <div className="h-1 w-full bg-neutral-900">
                 <div
-                  className="h-full bg-[#E30613] transition-all duration-100"
+                  className="h-full bg-[#E30613] transition-all duration-150"
                   style={{ width: `${Math.round(progress * 100)}%` }}
                 />
               </div>
@@ -132,7 +121,7 @@ export default function ScrollDriven3DModel() {
               Mechanical Assembly
             </div>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              Scroll Through Our 5G Architecture<span className="text-[#E30613]">.</span>
+              Cinematic 5G Architecture<span className="text-[#E30613]">.</span>
             </h2>
 
             <div className="mt-5 space-y-3">
